@@ -2,3 +2,5 @@
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan
 <!-- SPECKIT END -->
+Folder hermes-example-plugins have sample hermes plugins project, use it as reference to create new plugins.
+hermes-doc.md is the hermes oficial documentation.
