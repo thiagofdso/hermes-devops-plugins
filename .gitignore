@@ -59,3 +59,7 @@ desktop.ini
 # Project specific
 **/dist/
 **/node_modules/
+.worktrees/
+langchain-gitlab
+ref-skills
+hermes-example-plugins 
