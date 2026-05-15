@@ -1,0 +1,55 @@
+{
+  "jenkins_list_jobs": {
+    "type": "object",
+    "properties": {
+      "folder": { "type": "string", "description": "Folder path (optional)" }
+    }
+  },
+  "jenkins_get_job_xml": {
+    "type": "object",
+    "properties": {
+      "job_name": { "type": "string", "description": "Full name of the job" }
+    },
+    "required": ["job_name"]
+  },
+  "jenkins_stop_build": {
+    "type": "object",
+    "properties": {
+      "job_path": { "type": "string" },
+      "build_number": { "type": "integer" }
+    },
+    "required": ["job_path", "build_number"]
+  },
+  "jenkins_list_jobs_recursive": {
+    "type": "object",
+    "properties": {
+      "folder_raiz": { "type": "string", "default": "" }
+    }
+  },
+  "jenkins_bulk_update_status": {
+    "type": "object",
+    "properties": {
+      "folder_raiz": { "type": "string" },
+      "status": { "type": "string", "enum": ["enabled", "disabled"] }
+    },
+    "required": ["folder_raiz", "status"]
+  },
+  "jenkins_bulk_update_credentials": {
+    "type": "object",
+    "properties": {
+      "folder_raiz": { "type": "string" },
+      "novo_credential_id": { "type": "string" }
+    },
+    "required": ["folder_raiz", "novo_credential_id"]
+  },
+  "jenkins_audit_agents": {
+    "type": "object",
+    "properties": {
+      "agent_type": { "type": "string", "enum": ["vm", "container", "all"], "default": "all" }
+    }
+  },
+  "jenkins_bulk_stop_queue": {
+    "type": "object",
+    "properties": {}
+  }
+}

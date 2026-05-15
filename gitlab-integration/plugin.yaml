@@ -1,0 +1,49 @@
+name: gitlab-integration
+version: 2.0.0
+description: GitLab integration for Hermes Agent — manage repositories, merge requests, branches, and groups.
+provides_tools:
+  - list_repositories
+  - list_repositories_search
+  - get_repository_info
+  - list_repository_files
+  - search_files_in_repository
+  - get_raw_file_content
+  - list_merge_requests
+  - get_merge_request_info
+  - get_merge_request_changes
+  - create_merge_request
+  - approve_merge_request
+  - merge_merge_request
+  - close_merge_request
+  - list_branches
+  - get_branch_info
+  - create_branch
+  - delete_branch
+  - protect_branch
+  - list_groups
+  - list_groups_search
+  - get_group_info
+  - list_group_repositories
+  - list_group_repositories_search
+  - list_group_members
+  - create_group
+  - add_project_to_group
+  - check_user_permissions
+  - list_project_members
+  - get_user_info
+  - add_user_to_project
+  - remove_user_from_project
+  - change_user_permissions
+requires_env:
+  - name: GITLAB_URL
+    description: "Your GitLab instance URL (e.g., https://gitlab.com)"
+  - name: GITLAB_TOKEN
+    description: "Your GitLab Private Token"
+    secret: true
+optional_env:
+  - name: VERIFY_SSL
+    description: "Verify SSL certificates (True/False)"
+    default: "True"
+  - name: REQUEST_TIMEOUT
+    description: "Request timeout in seconds"
+    default: "120"

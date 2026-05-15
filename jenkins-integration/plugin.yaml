@@ -1,0 +1,29 @@
+name: jenkins-integration
+version: 1.0.0
+description: "Unified Jenkins plugin supporting REST and CLI operations."
+author: Hermes
+provides_tools:
+  - jenkins_list_jobs
+  - jenkins_get_job_xml
+  - jenkins_update_job
+  - jenkins_copy_job
+  - jenkins_build_job
+  - jenkins_node_lifecycle
+  - jenkins_list_plugins
+  - jenkins_view_management
+  - jenkins_run_script
+  - jenkins_stop_build
+  - jenkins_list_jobs_recursive
+  - jenkins_bulk_update_status
+  - jenkins_bulk_update_credentials
+  - jenkins_audit_agents
+  - jenkins_bulk_stop_queue
+  - jenkins_get_build_log
+  - jenkins_list_shared_libraries
+provides_hooks:
+  - post_tool_call
+requires_env:
+  - JENKINS_URL
+  - JENKINS_USER
+  - name: JENKINS_PASS
+    secret: true
