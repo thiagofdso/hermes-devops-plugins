@@ -62,4 +62,5 @@ desktop.ini
 .worktrees/
 langchain-gitlab
 ref-skills
-hermes-example-plugins 
+hermes-example-plugins
+sonarqube-mcp-server  
