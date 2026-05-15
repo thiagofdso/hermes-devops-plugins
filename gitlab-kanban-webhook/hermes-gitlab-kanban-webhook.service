@@ -1,0 +1,15 @@
+[Unit]
+Description=GitLab MR webhook to Hermes Kanban
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/tfoliveira/hermes-plugins/gitlab-kanban-webhook
+EnvironmentFile=/home/tfoliveira/hermes-plugins/gitlab-kanban-webhook/.env
+ExecStart=/home/tfoliveira/hermes-plugins/gitlab-kanban-webhook/.venv/bin/python -m uvicorn app:app --host ${HOST} --port ${PORT}
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
