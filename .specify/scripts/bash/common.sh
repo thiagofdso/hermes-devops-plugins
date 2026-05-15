@@ -185,6 +185,41 @@ read_feature_json_feature_directory() {
     return 0
 }
 
+# Resolve a feature directory value from .specify/feature.json.
+# Relative paths are first interpreted under the primary repo root. If that path
+# does not exist, try the matching .worktrees/<feature>/<relative-path> layout.
+resolve_feature_directory_path() {
+    local repo_root="$1"
+    local feature_dir_value="$2"
+
+    [[ -n "$feature_dir_value" ]] || { printf '%s' ''; return 0; }
+
+    local candidate="$feature_dir_value"
+    [[ "$candidate" != /* ]] && candidate="$repo_root/$candidate"
+    if [[ -d "$candidate" ]]; then
+        printf '%s' "$candidate"
+        return 0
+    fi
+
+    local relative="$feature_dir_value"
+    [[ "$relative" = /* ]] && relative="${relative#$repo_root/}"
+    local feature_name
+    feature_name="$(basename "$relative")"
+
+    candidate="$repo_root/.worktrees/$feature_name/$relative"
+    if [[ -d "$candidate" ]]; then
+        printf '%s' "$candidate"
+        return 0
+    fi
+
+    # Return the primary-checkout path even when missing so callers can emit the
+    # existing, clear "feature directory not found" diagnostics.
+    candidate="$feature_dir_value"
+    [[ "$candidate" != /* ]] && candidate="$repo_root/$candidate"
+    printf '%s' "$candidate"
+    return 0
+}
+
 # Returns 0 when .specify/feature.json lists feature_directory that exists as a directory
 # and matches the resolved active FEATURE_DIR (so /speckit.plan can skip git branch pattern checks).
 # Delegates parsing to read_feature_json_feature_directory, which is safe under `set -e`.
@@ -196,7 +231,7 @@ feature_json_matches_feature_dir() {
     _fd=$(read_feature_json_feature_directory "$repo_root")
 
     [[ -n "$_fd" ]] || return 1
-    [[ "$_fd" != /* ]] && _fd="$repo_root/$_fd"
+    _fd=$(resolve_feature_directory_path "$repo_root" "$_fd")
     [[ -d "$_fd" ]] || return 1
 
     local norm_json norm_active
@@ -275,9 +310,7 @@ get_feature_paths() {
         local _fd
         _fd=$(read_feature_json_feature_directory "$repo_root")
         if [[ -n "$_fd" ]]; then
-            feature_dir="$_fd"
-            # Normalize relative paths to absolute under repo root
-            [[ "$feature_dir" != /* ]] && feature_dir="$repo_root/$feature_dir"
+            feature_dir=$(resolve_feature_directory_path "$repo_root" "$_fd")
         elif ! feature_dir=$(find_feature_dir_by_prefix "$repo_root" "$current_branch"); then
             echo "ERROR: Failed to resolve feature directory" >&2
             return 1
@@ -642,4 +675,3 @@ except Exception:
     printf '%s' "$content"
     return 0
 }
-

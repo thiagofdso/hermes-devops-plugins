@@ -1,10 +1,10 @@
 ---
-description: "Create a feature branch with sequential or timestamp numbering"
+description: "Create a feature worktree with sequential or timestamp numbering"
 ---
 
-# Create Feature Branch
+# Create Feature Worktree
 
-Create and switch to a new git feature branch for the given specification. This command handles **branch creation only** — the spec directory and files are created by the core `__SPECKIT_COMMAND_SPECIFY__` workflow.
+Create or reuse a git worktree for the given specification. This command handles **worktree and branch creation only** — the spec directory and files are created by the core `__SPECKIT_COMMAND_SPECIFY__` workflow.
 
 ## User Input
 
@@ -24,7 +24,7 @@ If the user explicitly provided `GIT_BRANCH_NAME` (e.g., via environment variabl
 ## Prerequisites
 
 - Verify Git is available by running `git rev-parse --is-inside-work-tree 2>/dev/null`
-- If Git is not available, warn the user and skip branch creation
+- If Git is not available, warn the user and skip worktree creation
 
 ## Branch Numbering Mode
 
@@ -52,12 +52,12 @@ Run the appropriate script based on your platform:
 - Do NOT pass `--number` — the script determines the correct next number automatically
 - Always include the JSON flag (`--json` for Bash, `-Json` for PowerShell) so the output can be parsed reliably
 - You must only ever run this script once per feature
-- The JSON output will contain `BRANCH_NAME` and `FEATURE_NUM`
+- The JSON output will contain `BRANCH_NAME`, `FEATURE_NUM`, and `WORKTREE_PATH`
 
 ## Graceful Degradation
 
 If Git is not installed or the current directory is not a Git repository:
-- Branch creation is skipped with a warning: `[specify] Warning: Git repository not detected; skipped branch creation`
+- Worktree creation is skipped with a warning: `[specify] Warning: Git repository not detected; skipped worktree creation`
 - The script still outputs `BRANCH_NAME` and `FEATURE_NUM` so the caller can reference them
 
 ## Output
@@ -65,3 +65,4 @@ If Git is not installed or the current directory is not a Git repository:
 The script outputs JSON with:
 - `BRANCH_NAME`: The branch name (e.g., `003-user-auth` or `20260319-143022-user-auth`)
 - `FEATURE_NUM`: The numeric or timestamp prefix used
+- `WORKTREE_PATH`: The worktree path under `.worktrees/`

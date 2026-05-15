@@ -1,10 +1,10 @@
 ---
-description: "Validate current branch follows feature branch naming conventions"
+description: "Validate active feature context follows feature branch naming conventions"
 ---
 
 # Validate Feature Branch
 
-Validate that the current Git branch follows the expected feature branch naming conventions.
+Validate that the active feature context follows the expected feature branch naming conventions.
 
 ## Prerequisites
 
@@ -16,21 +16,24 @@ Validate that the current Git branch follows the expected feature branch naming 
 
 ## Validation Rules
 
-Get the current branch name:
+Resolve the active feature name in this order:
+
+1. If `.specify/feature.json` contains `feature_directory` and that directory exists, use the basename of that directory. This supports the worktree flow where the primary checkout may remain on `master`/`main`.
+2. Otherwise, get the current branch name:
 
 ```bash
 git rev-parse --abbrev-ref HEAD
 ```
 
-The branch name must match one of these patterns:
+The resolved name must match one of these patterns:
 
 1. **Sequential**: `^[0-9]{3,}-` (e.g., `001-feature-name`, `042-fix-bug`, `1000-big-feature`)
 2. **Timestamp**: `^[0-9]{8}-[0-9]{6}-` (e.g., `20260319-143022-feature-name`)
 
 ## Execution
 
-If on a feature branch (matches either pattern):
-- Output: `✓ On feature branch: <branch-name>`
+If on a feature context (matches either pattern):
+- Output: `✓ On feature context: <name>`
 - Check if the corresponding spec directory exists under `specs/`:
   - For sequential branches, look for `specs/<prefix>-*` where prefix matches the numeric portion
   - For timestamp branches, look for `specs/<prefix>-*` where prefix matches the `YYYYMMDD-HHMMSS` portion
@@ -38,7 +41,7 @@ If on a feature branch (matches either pattern):
 - If spec directory missing: `⚠ No spec directory found for prefix <prefix>`
 
 If NOT on a feature branch:
-- Output: `✗ Not on a feature branch. Current branch: <branch-name>`
+- Output: `✗ Not on a feature branch or pinned feature directory. Current branch: <branch-name>`
 - Output: `Feature branches should be named like: 001-feature-name or 20260319-143022-feature-name`
 
 ## Graceful Degradation

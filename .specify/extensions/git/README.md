@@ -1,14 +1,14 @@
 # Git Branching Workflow Extension
 
-Git repository initialization, feature branch creation, numbering (sequential/timestamp), validation, remote detection, and auto-commit for Spec Kit.
+Git repository initialization, feature worktree creation, numbering (sequential/timestamp), validation, remote detection, and auto-commit for Spec Kit.
 
 ## Overview
 
 This extension provides Git operations as an optional, self-contained module. It manages:
 
 - **Repository initialization** with configurable commit messages
-- **Feature branch creation** with sequential (`001-feature-name`) or timestamp (`20260319-143022-feature-name`) numbering
-- **Branch validation** to ensure branches follow naming conventions
+- **Feature worktree creation** with sequential (`001-feature-name`) or timestamp (`20260319-143022-feature-name`) numbering under `.worktrees/`
+- **Feature context validation** to ensure branch or pinned feature directory names follow naming conventions
 - **Git remote detection** for GitHub integration (e.g., issue creation)
 - **Auto-commit** after core commands (configurable per-command with custom messages)
 
@@ -17,8 +17,8 @@ This extension provides Git operations as an optional, self-contained module. It
 | Command | Description |
 |---------|-------------|
 | `speckit.git.initialize` | Initialize a Git repository with a configurable commit message |
-| `speckit.git.feature` | Create a feature branch with sequential or timestamp numbering |
-| `speckit.git.validate` | Validate current branch follows feature branch naming conventions |
+| `speckit.git.feature` | Create a feature worktree with sequential or timestamp numbering |
+| `speckit.git.validate` | Validate active feature context follows feature naming conventions |
 | `speckit.git.remote` | Detect Git remote URL for GitHub integration |
 | `speckit.git.commit` | Auto-commit changes (configurable per-command enable/disable and messages) |
 
@@ -27,7 +27,7 @@ This extension provides Git operations as an optional, self-contained module. It
 | Event | Command | Optional | Description |
 |-------|---------|----------|-------------|
 | `before_constitution` | `speckit.git.initialize` | No | Init git repo before constitution |
-| `before_specify` | `speckit.git.feature` | No | Create feature branch before specification |
+| `before_specify` | `speckit.git.feature` | No | Create feature worktree before specification |
 | `before_clarify` | `speckit.git.commit` | Yes | Commit outstanding changes before clarification |
 | `before_plan` | `speckit.git.commit` | Yes | Commit outstanding changes before planning |
 | `before_tasks` | `speckit.git.commit` | Yes | Commit outstanding changes before task generation |
@@ -86,7 +86,7 @@ specify extension enable git
 
 When Git is not installed or the directory is not a Git repository:
 - Spec directories are still created under `specs/`
-- Branch creation is skipped with a warning
+- Worktree creation is skipped with a warning
 - Branch validation is skipped with a warning
 - Remote detection returns empty results
 
@@ -94,7 +94,9 @@ When Git is not installed or the directory is not a Git repository:
 
 The extension bundles cross-platform scripts:
 
-- `scripts/bash/create-new-feature.sh` — Bash implementation
+- `scripts/bash/create-worktree.sh` — Bash worktree implementation
+- `scripts/bash/create-new-feature.sh` — Legacy Bash branch implementation
 - `scripts/bash/git-common.sh` — Shared Git utilities (Bash)
-- `scripts/powershell/create-new-feature.ps1` — PowerShell implementation
+- `scripts/powershell/create-worktree.ps1` — PowerShell worktree implementation
+- `scripts/powershell/create-new-feature.ps1` — Legacy PowerShell branch implementation
 - `scripts/powershell/git-common.ps1` — Shared Git utilities (PowerShell)

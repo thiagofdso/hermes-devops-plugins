@@ -379,36 +379,24 @@ fi
 
 if [ "$DRY_RUN" != true ]; then
     if [ "$HAS_GIT" = true ]; then
-        branch_create_error=""
-        if ! branch_create_error=$(git checkout -q -b "$BRANCH_NAME" 2>&1); then
-            current_branch="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
-            if git branch --list "$BRANCH_NAME" | grep -q .; then
-                if [ "$ALLOW_EXISTING" = true ]; then
-                    if [ "$current_branch" = "$BRANCH_NAME" ]; then
-                        :
-                    elif ! switch_branch_error=$(git checkout -q "$BRANCH_NAME" 2>&1); then
-                        >&2 echo "Error: Failed to switch to existing branch '$BRANCH_NAME'. Please resolve any local changes or conflicts and try again."
-                        if [ -n "$switch_branch_error" ]; then
-                            >&2 printf '%s\n' "$switch_branch_error"
-                        fi
-                        exit 1
-                    fi
-                elif [ "$USE_TIMESTAMP" = true ]; then
-                    >&2 echo "Error: Branch '$BRANCH_NAME' already exists. Rerun to get a new timestamp or use a different --short-name."
-                    exit 1
-                else
-                    >&2 echo "Error: Branch '$BRANCH_NAME' already exists. Please use a different feature name or specify a different number with --number."
-                    exit 1
-                fi
-            else
-                >&2 echo "Error: Failed to create git branch '$BRANCH_NAME'."
-                if [ -n "$branch_create_error" ]; then
-                    >&2 printf '%s\n' "$branch_create_error"
-                else
-                    >&2 echo "Please check your git configuration and try again."
-                fi
+        WORKTREES_DIR="$REPO_ROOT/.worktrees"
+        WORKTREE_PATH="$WORKTREES_DIR/$BRANCH_NAME"
+        mkdir -p "$WORKTREES_DIR"
+        existing_path=$(git worktree list --porcelain 2>/dev/null | awk -v branch="refs/heads/$BRANCH_NAME" '
+            /^worktree / { path=substr($0, 10) }
+            /^branch / && substr($0, 8) == branch { print path; found=1; exit }
+            END { exit found ? 0 : 1 }
+        ' || true)
+        if [ -n "$existing_path" ]; then
+            WORKTREE_PATH="$existing_path"
+        elif git show-ref --verify --quiet "refs/heads/$BRANCH_NAME"; then
+            if [ "$ALLOW_EXISTING" != true ]; then
+                >&2 echo "Error: Branch '$BRANCH_NAME' already exists. Use --allow-existing-branch to create/reuse its worktree."
                 exit 1
             fi
+            git worktree add "$WORKTREE_PATH" "$BRANCH_NAME" >/dev/null 2>&1
+        else
+            git worktree add -b "$BRANCH_NAME" "$WORKTREE_PATH" >/dev/null 2>&1
         fi
     else
         >&2 echo "[specify] Warning: Git repository not detected; skipped branch creation for $BRANCH_NAME"

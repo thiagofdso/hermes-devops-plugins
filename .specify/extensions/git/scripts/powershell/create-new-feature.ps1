@@ -326,50 +326,35 @@ if ($branchName.Length -gt $maxBranchLength) {
 
 if (-not $DryRun) {
     if ($hasGit) {
-        $branchCreated = $false
-        $branchCreateError = ''
-        try {
-            $branchCreateError = git checkout -q -b $branchName 2>&1 | Out-String
-            if ($LASTEXITCODE -eq 0) {
-                $branchCreated = $true
+        $worktreesDir = Join-Path $repoRoot '.worktrees'
+        $worktreePath = Join-Path $worktreesDir $branchName
+        New-Item -ItemType Directory -Force -Path $worktreesDir | Out-Null
+
+        $existingPath = $null
+        $currentPath = $null
+        $targetBranch = "refs/heads/$branchName"
+        $worktreeLines = git worktree list --porcelain 2>$null
+        foreach ($line in $worktreeLines) {
+            if ($line.StartsWith('worktree ')) {
+                $currentPath = $line.Substring(9)
+            } elseif ($line.StartsWith('branch ') -and $line.Substring(7) -eq $targetBranch) {
+                $existingPath = $currentPath
+                break
             }
-        } catch {
-            $branchCreateError = $_.Exception.Message
         }
 
-        if (-not $branchCreated) {
-            $currentBranch = ''
-            try { $currentBranch = (git rev-parse --abbrev-ref HEAD 2>$null).Trim() } catch {}
-            $existingBranch = git branch --list $branchName 2>$null
-            if ($existingBranch) {
-                if ($AllowExistingBranch) {
-                    if ($currentBranch -eq $branchName) {
-                        # Already on the target branch
-                    } else {
-                        $switchBranchError = git checkout -q $branchName 2>&1 | Out-String
-                        if ($LASTEXITCODE -ne 0) {
-                            if ($switchBranchError) {
-                                Write-Error "Error: Branch '$branchName' exists but could not be checked out.`n$($switchBranchError.Trim())"
-                            } else {
-                                Write-Error "Error: Branch '$branchName' exists but could not be checked out. Resolve any uncommitted changes or conflicts and try again."
-                            }
-                            exit 1
-                        }
-                    }
-                } elseif ($Timestamp) {
-                    Write-Error "Error: Branch '$branchName' already exists. Rerun to get a new timestamp or use a different -ShortName."
-                    exit 1
-                } else {
-                    Write-Error "Error: Branch '$branchName' already exists. Please use a different feature name or specify a different number with -Number."
+        if ($existingPath) {
+            $worktreePath = $existingPath
+        } else {
+            git show-ref --verify --quiet "refs/heads/$branchName"
+            if ($LASTEXITCODE -eq 0) {
+                if (-not $AllowExistingBranch) {
+                    Write-Error "Error: Branch '$branchName' already exists. Use -AllowExistingBranch to create/reuse its worktree."
                     exit 1
                 }
+                git worktree add $worktreePath $branchName | Out-Null
             } else {
-                if ($branchCreateError) {
-                    Write-Error "Error: Failed to create git branch '$branchName'.`n$($branchCreateError.Trim())"
-                } else {
-                    Write-Error "Error: Failed to create git branch '$branchName'. Please check your git configuration and try again."
-                }
-                exit 1
+                git worktree add -b $branchName $worktreePath | Out-Null
             }
         }
     } else {
