@@ -1,0 +1,17 @@
+name: sonarqube-integration
+version: 1.0.0
+description: SonarQube integration for Hermes Agent — retrieve code coverage, quality metrics, and issues.
+provides_tools:
+  - search_projects
+  - get_project_metrics
+  - get_quality_gate_status
+  - search_issues
+  - get_coverage_by_file
+  - get_issue_count
+
+requires_env:
+  - name: SONARQUBE_URL
+    description: "Your SonarQube instance URL (e.g., https://sonar.example.com)"
+  - name: SONARQUBE_TOKEN
+    description: "Your SonarQube User Token"
+    secret: true
