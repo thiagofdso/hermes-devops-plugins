@@ -294,6 +294,15 @@ def list_branches(args: dict, **kwargs) -> str:
     except Exception as e:
         return json.dumps({"error": str(e)})
 
+def list_repository_tags(args: dict, **kwargs) -> str:
+    """List all tags of a repository."""
+    repo_id = args.get("repo_id")
+    try:
+        tags = _get_all_pages(f"/projects/{_encode_id(repo_id)}/repository/tags")
+        return json.dumps(tags)
+    except Exception as e:
+        return json.dumps({"error": str(e)})
+
 def get_branch_info(args: dict, **kwargs) -> str:
     """Get information about a specific branch."""
     repo_id = args.get("repo_id")

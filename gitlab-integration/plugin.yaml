@@ -16,6 +16,7 @@ provides_tools:
   - merge_merge_request
   - close_merge_request
   - list_branches
+  - list_repository_tags
   - get_branch_info
   - create_branch
   - delete_branch

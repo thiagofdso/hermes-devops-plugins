@@ -64,3 +64,4 @@ langchain-gitlab
 ref-skills
 hermes-example-plugins
 sonarqube-mcp-server  
+.pytest_cache/

@@ -269,6 +269,21 @@ LIST_BRANCHES = {
     },
 }
 
+LIST_REPOSITORY_TAGS = {
+    "name": "list_repository_tags",
+    "description": "List all tags of a repository.",
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "repo_id": {
+                "type": "string",
+                "description": "The ID or full path of the repository",
+            },
+        },
+        "required": ["repo_id"],
+    },
+}
+
 GET_BRANCH_INFO = {
     "name": "get_branch_info",
     "description": "Get information about a specific branch.",

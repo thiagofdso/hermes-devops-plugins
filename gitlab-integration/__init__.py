@@ -54,6 +54,8 @@ def register(ctx):
     # US3: Branches
     ctx.register_tool(name="list_branches", toolset="gitlab", 
                       schema=schemas.LIST_BRANCHES, handler=tools.list_branches)
+    ctx.register_tool(name="list_repository_tags", toolset="gitlab", 
+                      schema=schemas.LIST_REPOSITORY_TAGS, handler=tools.list_repository_tags)
     ctx.register_tool(name="get_branch_info", toolset="gitlab", 
                       schema=schemas.GET_BRANCH_INFO, handler=tools.get_branch_info)
     ctx.register_tool(name="create_branch", toolset="gitlab", 
@@ -93,4 +95,4 @@ def register(ctx):
             if child.is_dir() and skill_md.exists():
                 ctx.register_skill(child.name, skill_md)
 
-    logger.info("GitLab Integration plugin registered with %d tools and skills", 32)
+    logger.info("GitLab Integration plugin registered with %d tools and skills", 33)

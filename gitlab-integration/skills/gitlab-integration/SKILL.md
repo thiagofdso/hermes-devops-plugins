@@ -41,6 +41,7 @@ Você deve usar as seguintes ferramentas conforme necessário:
 
 ### Para branches:
 - Use `list_branches(repo_id)` quando o usuário quiser ver todas as branches de um repositório.
+- Use `list_repository_tags(repo_id)` quando o usuário quiser ver todas as tags de um repositório.
 - Use `create_branch(repo_id, branch_name, source_branch)` quando o usuário quiser criar uma nova branch.
 
 ### Para grupos:

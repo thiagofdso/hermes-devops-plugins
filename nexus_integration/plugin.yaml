@@ -1,0 +1,18 @@
+name: nexus-integration
+version: "1.0.0"
+description: "Hermes plugin for Sonatype Nexus Repository Manager API v1."
+author: "Hermes Team"
+provides_tools:
+  - nexus_list_repositories
+  - nexus_get_repository
+  - nexus_list_components
+  - nexus_search_components
+  - nexus_search_assets
+requires_env:
+  - NEXUS_URL
+  - NEXUS_USER
+  - name: NEXUS_PASSWORD
+    secret: true
+requirements:
+  - requests
+  - urllib3
