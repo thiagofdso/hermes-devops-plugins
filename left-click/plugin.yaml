@@ -1,0 +1,11 @@
+name: left-click
+version: 1.0.0
+description: "Local Linux uinput tool that performs a direct-touch left click at absolute screen coordinates."
+author: Thiago Oliveira / Hermes Agent
+kind: standalone
+platforms:
+  - linux
+provides_tools:
+  - left_click
+  - shop_scroll_up
+  - shop_scroll_down
